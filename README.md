@@ -1,8 +1,8 @@
 # SummitCV: Real-Time Object Tracking Toolkit 
-This is my second computer vision project. My goal this time around was to build a flexible, reusable, and scalable tool for future use. The project uses an object oriented design, which I hope will result in less friction when adding/revisiting features.
+Second computer vision project. Building a setup tool for future use.
 
 # Setup
-If you want to try out the tool:
+If you want to try it out:
 
     1. Clone the repository
         git clone https://github.com/q231508/SummitCV.git
@@ -29,4 +29,4 @@ If you want to try out the tool:
 
     9. Setup is done
 
-### TODO: table of contents, usage guide, examples, gifs, and so on
+### TODO: fill out README when done
