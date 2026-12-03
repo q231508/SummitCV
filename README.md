@@ -1,4 +1,4 @@
-# SummitCV: Real-Time Object Tracking Toolkit 
+# SummitCV v0.0.1
 Second computer vision project. Building a setup tool for future use.
 
 # Setup
