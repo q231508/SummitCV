@@ -1,5 +1,16 @@
-# SummitCV: Real-Time Object Tracking Toolkit 
-This is my second computer vision project. My goal this time around was to build a flexible, reusable, and scalable tool for future use. The project uses an object oriented design, which I hope will result in less friction when adding/revisiting features.
+# SummitCV v0.0.2
+The biggest issue with v0.0.1 is that the controls are clunky and not intuitive. To use all features of the system, we require 3 windows open (source, terminal, opencv) which is honestly just poor design. 
+
+So v0.0.2 will see a few big changes:
+
+    Turning the system into a GUI
+
+    Breaking main (summitcv) into multiple files for better testing
+
+    Decoupling "mega" functions into smaller, single issue functions
+
+Decoupling may get pushed to v0.0.3.
+
 
 # Setup
 If you want to try out the tool:
