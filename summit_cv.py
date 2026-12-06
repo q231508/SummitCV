@@ -11,7 +11,7 @@ import platform
 
 import keyboard
 
-from sourcewindow import *
+from source_window import *
 
 class ComputerVisionWindow():
     def __init__(self):
