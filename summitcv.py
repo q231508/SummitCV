@@ -11,48 +11,7 @@ import platform
 
 import keyboard
 
-
-class SourceWindow():
-    def __init__(self, title, file):
-        self.config_file = file
-        self.source_title = title
-        self.window = self.find_source()
-        
-    
-    def find_source(self):
-        """
-        Find the source window by its title.
-        
-        Resizes the source window to a provided size if available, otherwise resizes to default.
-        """
-        windows = gw.getWindowsWithTitle(self.source_title)
-    
-        if not windows:
-            raise RuntimeError(f"{self.source_title} not running")
-        if windows[0].isMinimized:
-            windows[0].restore()
-            time.sleep(0.5)
-            
-        try:
-            size = open(self.config_file, "r")
-            dims = size.readlines()
-            if dims[2] == "y":
-                windows[0].resizeTo(int(dims[0]), int(dims[1]))
-            size.close()
-        except:
-            windows[0].resizeTo(800, 600)
-            
-        windows[0].moveTo(0, 0)
-        self.window = windows[0]
-        
-        return windows[0]
-
-    def activate_source(self):
-        """
-        Focuses the source window
-        """
-        self.window.activate()
-        time.sleep(0.5)
+from sourcewindow import *
 
 class ComputerVisionWindow():
     def __init__(self):
@@ -716,9 +675,7 @@ def main():
         raise RuntimeError("Source title not provided. Please provide the source title as a command line argument.")
     
     # Find the source window and activate it
-    source = SourceWindow(source_title, config_file)
-    source.find_source()
-    source.activate_source()
+    source = SourceWindow( config_file)
 
     computer_vision_window = ComputerVisionWindow()
     terminal = Terminal()

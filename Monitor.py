@@ -12,7 +12,7 @@ class Monitor():
         if self.monitor:
             self.width = self.monitor.width
             self.height = self.monitor.height
-            print(f"Primary monitor: {self.monitor.width} × {self.monitor.height}")
+            #print(f"Primary monitor: {self.monitor.width} × {self.monitor.height}")
         else:
             raise Exception("No monitor detected.")
 
