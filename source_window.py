@@ -166,35 +166,73 @@ class SourceWindow():
         self.old_source_id = -1        
         self.source_box = None
         self.old_scroll_value = 0
-        self.trackbar = None
+        self.trackbar = False
         self.error = False
+        self.error_text = ""
         self.windows = None
+        self.selected_manually = False
         self.window = self.find_source()
-
         
+
+
        
         
         
     
-    def find_source(self, selected_manually=False, index=0):
+    def find_source(self):
         """
-        Find the source window by its title.
+        The first of two source finding functions. 
+        
+        When provided with a unique, valid source title on creation, this function finds the source window.
+        
+        Resizes the source window to a provided size if available, otherwise resizes to a quarter of the primary monitor's size.
+        """
+        try:
+            self.windows = gw.getWindowsWithTitle(self.source_title)
+            if len(self.windows) > 1 or len(self.windows) == 0 or self.windows is None:
+                self.no_source()
+            else:
+                if self.windows[0].isMinimized:
+                    self.windows[0].restore()
+                    time.sleep(0.5)
+                    
+                try:
+                    size = open(self.config_file, "r")
+                    dims = size.readlines()
+                    if dims[2] == "y":
+                        self.windows[0].resizeTo(int(dims[0]), int(dims[1]))
+                    size.close()
+                except:
+                    self.windows[0].resizeTo(self.width, self.height)
+                    
+                self.windows[0].moveTo(0, 0)
+                self.window = self.windows[0]
+                
+                return self.windows[0]
+        except:
+            self.no_source()
+
+
+    def find_manual_source(self, index=0):
+        """
+        The second of two source finding functions. 
+        
+        Finds the source window manually selected by the user during source selection. 
         
         Resizes the source window to a provided size if available, otherwise resizes to a quarter of the primary monitor's size.
         """
         try:
             self.windows = gw.getWindowsWithTitle(self.source_title)
         except:
-            self.no_source()
+            raise Exception("Error looking for window with the title: " + self.source_title)
 
-        if len(self.windows) > 1 or len(self.windows) == 0 or self.windows is None:
-            if not selected_manually:
-                self.no_source()
-            else:
-                if len(self.windows) == 0:
-                    raise Exception("No windows found with the title: " + self.source_title)
+
+        #print(len(self.windows))
+        if len(self.windows) == 0 or self.windows is None:
+            raise Exception("No windows found with the title: " + self.source_title)
                 
         else:
+            #print(index)
             if self.windows[index].isMinimized:
                 self.windows[index].restore()
                 time.sleep(0.5)
@@ -222,14 +260,17 @@ class SourceWindow():
         
         self.source_box = SourceBox(self.width, self.height, self.current_source_id)
         self.source_box.get_all_sources()
+        self.selected_manually=True
         
-        cv2.namedWindow("Select Source Window", cv2.WINDOW_NORMAL)
-        cv2.resizeWindow("Select Source Window", self.width, self.height)
-        cv2.moveWindow("Select Source Window", self.monitor.width // 2, 0)
-        cv2.setMouseCallback("Select Source Window", self.on_mouse)
+        cv2.namedWindow("SummitCV", cv2.WINDOW_NORMAL)
+        cv2.resizeWindow("SummitCV", self.width, self.height)
+        cv2.moveWindow("SummitCV", self.monitor.width // 2, 0)
+        cv2.setMouseCallback("SummitCV", self.on_mouse)
         
-        if self.trackbar is None:
-            self.trackbar = cv2.createTrackbar("Source ID", "Select Source Window", 0, len(self.source_box.sources) - 1, self.on_change)
+        if not self.trackbar:
+            self.trackbar = True
+            cv2.createTrackbar("Source ID", "SummitCV", 0, len(self.source_box.sources) - 1, self.on_change)
+            
         while True:
             key = cv2.waitKey(1) & 0xFF
             if self.current_source_id != self.old_source_id:
@@ -244,29 +285,32 @@ class SourceWindow():
                 cv2.putText(self.frame, f"Press Q or ESC to exit.", (10, self.height - self.height//5), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
                 
                 if self.error:
-                    cv2.putText(self.frame, "Error: Could not use the selected source. Please select another source.", (10, self.height - 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 1)
+                    cv2.putText(self.frame, self.error_text, (10, self.height - 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 1)
                     
-                cv2.imshow("Select Source Window", self.frame)
+                cv2.imshow("SummitCV", self.frame)
 
             if keyboard.is_pressed('enter'):
                 text_width, _text_height = self.get_source_title_dimensions()
                 self.frame = np.zeros((self.height, self.width, 3), dtype=np.uint8)
                 cv2.putText(self.frame, f"Do you want to select this source? (Y/N)", (self.confirmation_text_x, self.confirmation_text_y), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
                 cv2.putText(self.frame, f"{self.source_box.sources[self.current_source_id].source_title}", (self.width // 2 - text_width // 2, self.height // 2), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
-                cv2.imshow("Select Source Window", self.frame)
+                cv2.imshow("SummitCV", self.frame)
                 while True:
                     key = cv2.waitKey(1) & 0xFF
                     if key == ord('y') or key == ord('Y'):
+                        
                         try:
                             self.error = False
                             self.source_title = self.source_box.sources[self.current_source_id].source_title
                             copy_id = self.source_box.sources[self.current_source_id].copy_id
-                            self.window = self.find_source(True, copy_id)
+                            self.window = self.find_manual_source(copy_id)
                             self.activate_source()
-                            cv2.destroyAllWindows()
+                            self.old_source_id = -1  # Reset the old source ID to force a redraw
+                            self.current_source_id = 0  # Reset the current source ID to the first source
                             return
                         except:
                             self.error = True
+                            self.error_text = "Error: Could not use the selected source. Please select another source."
                             self.old_source_id = -1  # Reset the old source ID to force a redraw
                             self.current_source_id = 0  # Reset the current source ID to the first source
                             self.source_box.get_all_sources(self.current_source_id)  # Refresh the sources list
@@ -286,12 +330,12 @@ class SourceWindow():
             elif keyboard.is_pressed('down'):
                 if self.current_source_id < len(self.source_box.sources) - 1:
                     self.current_source_id += 1
-                    cv2.setTrackbarPos("Source ID", "Select Source Window", self.current_source_id)
+                    cv2.setTrackbarPos("Source ID", "SummitCV", self.current_source_id)
                     time.sleep(0.1)  # delay to prevent rapid changes
             elif keyboard.is_pressed('up'):
                 if self.current_source_id > 0:
                     self.current_source_id -= 1
-                    cv2.setTrackbarPos("Source ID", "Select Source Window", self.current_source_id)
+                    cv2.setTrackbarPos("Source ID", "SummitCV", self.current_source_id)
                     time.sleep(0.1)  # delay to prevent rapid changes
             
             elif key == ord('q') or key == ord('Q') or key == 27:  # 'q', 'Q', or ESC key
@@ -310,10 +354,12 @@ class SourceWindow():
             elif delta > 10 and self.current_source_id > 0:
                 #print("Scroll down")
                 self.current_source_id -= 1
+        return
 
     def on_change(self, value):
         self.current_source_id = value
         #print(f"Trackbar value changed to: {value}")
+        return
             
             
     def activate_source(self):
@@ -322,6 +368,7 @@ class SourceWindow():
         """
         self.window.activate()
         time.sleep(0.5)
+        return
     
     def get_source_title_dimensions(self):
         """
@@ -337,6 +384,6 @@ class SourceWindow():
 
 
 if __name__ == "__main__":
-    source_window = SourceWindow(".txt")
+    source_window = SourceWindow()
 
     
