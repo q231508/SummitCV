@@ -4,7 +4,7 @@ import time
 import cv2
 import numpy as np
 import pygetwindow as gw
-
+import mss
 import keyboard
 
 from screeninfo import get_monitors
@@ -171,7 +171,9 @@ class SourceWindow():
         self.error_text = ""
         self.windows = None
         self.selected_manually = False
-        self.window = self.find_source()
+        self.screenshotter = mss.MSS()
+        self.window = None
+        self.find_source()
         
 
 
@@ -262,14 +264,14 @@ class SourceWindow():
         self.source_box.get_all_sources()
         self.selected_manually=True
         
-        cv2.namedWindow("SummitCV", cv2.WINDOW_NORMAL)
-        cv2.resizeWindow("SummitCV", self.width, self.height)
-        cv2.moveWindow("SummitCV", self.monitor.width // 2, 0)
-        cv2.setMouseCallback("SummitCV", self.on_mouse)
+        cv2.namedWindow("SummitCV: Select Source Window", cv2.WINDOW_NORMAL)
+        cv2.resizeWindow("SummitCV: Select Source Window", self.width, self.height)
+        cv2.moveWindow("SummitCV: Select Source Window", self.monitor.width // 2, 0)
+        cv2.setMouseCallback("SummitCV: Select Source Window", self.on_mouse)
         
         if not self.trackbar:
             self.trackbar = True
-            cv2.createTrackbar("Source ID", "SummitCV", 0, len(self.source_box.sources) - 1, self.on_change)
+            cv2.createTrackbar("Source ID", "SummitCV: Select Source Window", 0, len(self.source_box.sources) - 1, self.on_change)
             
         while True:
             key = cv2.waitKey(1) & 0xFF
@@ -287,14 +289,14 @@ class SourceWindow():
                 if self.error:
                     cv2.putText(self.frame, self.error_text, (10, self.height - 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 1)
                     
-                cv2.imshow("SummitCV", self.frame)
+                cv2.imshow("SummitCV: Select Source Window", self.frame)
 
             if keyboard.is_pressed('enter'):
                 text_width, _text_height = self.get_source_title_dimensions()
                 self.frame = np.zeros((self.height, self.width, 3), dtype=np.uint8)
                 cv2.putText(self.frame, f"Do you want to select this source? (Y/N)", (self.confirmation_text_x, self.confirmation_text_y), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
                 cv2.putText(self.frame, f"{self.source_box.sources[self.current_source_id].source_title}", (self.width // 2 - text_width // 2, self.height // 2), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
-                cv2.imshow("SummitCV", self.frame)
+                cv2.imshow("SummitCV: Select Source Window", self.frame)
                 while True:
                     key = cv2.waitKey(1) & 0xFF
                     if key == ord('y') or key == ord('Y'):
@@ -307,6 +309,7 @@ class SourceWindow():
                             self.activate_source()
                             self.old_source_id = -1  # Reset the old source ID to force a redraw
                             self.current_source_id = 0  # Reset the current source ID to the first source
+                            cv2.destroyAllWindows()
                             return
                         except:
                             self.error = True
@@ -330,12 +333,12 @@ class SourceWindow():
             elif keyboard.is_pressed('down'):
                 if self.current_source_id < len(self.source_box.sources) - 1:
                     self.current_source_id += 1
-                    cv2.setTrackbarPos("Source ID", "SummitCV", self.current_source_id)
+                    cv2.setTrackbarPos("Source ID", "SummitCV: Select Source Window", self.current_source_id)
                     time.sleep(0.1)  # delay to prevent rapid changes
             elif keyboard.is_pressed('up'):
                 if self.current_source_id > 0:
                     self.current_source_id -= 1
-                    cv2.setTrackbarPos("Source ID", "SummitCV", self.current_source_id)
+                    cv2.setTrackbarPos("Source ID", "SummitCV: Select Source Window", self.current_source_id)
                     time.sleep(0.1)  # delay to prevent rapid changes
             
             elif key == ord('q') or key == ord('Q') or key == 27:  # 'q', 'Q', or ESC key
@@ -381,9 +384,29 @@ class SourceWindow():
             2   # thickness
         )
         return text_width, text_height
+    
+    def get_source_screenshot(self):
+        """
+        Gets a screenshot of the source window
+        """
+
+        if self.window.width <= 0 or self.window.height <= 0:
+            self.error_text = "Error: Source window is minimized or not visible."
+            self.error = True
+            raise RuntimeError("Source window is minimized or not visible")
+        
+
+        monitor = {
+            "left": self.window.left ,
+            "top": self.window.top,
+            "width": self.window.width,
+            "height": self.window.height,
+        }
+        
+        return self.screenshotter.grab(monitor)
 
 
 if __name__ == "__main__":
     source_window = SourceWindow()
-
+    
     
