@@ -20,7 +20,8 @@ class ColorPicker():
         self.width = 256
         self.hue = 0
         self.old_hue = -1
-        self.tolerance = 1
+        self.sat_val_tolerance = 1
+        self.hue_tolerance = 1
         self.frame = np.zeros((self.height, self.width, 3), dtype=np.uint8)
         self.bgr = None
         
@@ -46,13 +47,18 @@ class ColorPicker():
         self.selected = False
         self.lower = []
         self.upper = []
-        self.tolerances = []
+        self.sat_val_tolerances = []
+        self.picked_colors = False
         self.done = False
+        self.colors = 0
+        self.quit = False
+        
     
     def initialize(self):
         cv2.namedWindow("SummitCV: Color Picker")
         cv2.setMouseCallback("SummitCV: Color Picker", self.on_mouse)
-        cv2.createTrackbar("Tolerance", "SummitCV: Color Picker", 1, 100, self.tolerance_change) 
+        cv2.createTrackbar("S/V Range", "SummitCV: Color Picker", 1, 255, self.sat_val_tolerance_change) 
+        cv2.createTrackbar("Hue Range", "SummitCV: Color Picker", 1, 179, self.hue_tolerance_change) 
         cv2.createTrackbar("Hue", "SummitCV: Color Picker", 0, 179, self.on_change) 
         
         cv2.setMouseCallback("SummitCV", self.mouse_callback)
@@ -97,7 +103,16 @@ class ColorPicker():
 
     def on_mouse(self, event, x, y, flags, param):
         if not self.selected:
-
+            if x < 0:
+                self.x = 0
+            elif x > 255:
+                self.x = 255
+                
+            if y < 0:
+                self.y = 0
+            elif y > 255:
+                self.y = 255
+            
             if event == cv2.EVENT_MOUSEMOVE:
 
                 if not self.locked:
@@ -119,13 +134,13 @@ class ColorPicker():
         
         for i in range(3):
             if i == 0:
-                self.current_color_lower[i] = (int(self.current_color[i]) - self.tolerance) % 180
+                self.current_color_lower[i] = max(int(self.current_color[i]) - self.hue_tolerance, 0)
 
-                self.current_color_upper[i] = (int(self.current_color[i]) + self.tolerance) % 180
+                self.current_color_upper[i] = min(int(self.current_color[i]) + self.hue_tolerance, 179) 
                 
             elif i > 0:
-                self.current_color_lower[i] = max(int(self.current_color[i]) - self.tolerance, 0)
-                self.current_color_upper[i] = min(int(self.current_color[i]) + self.tolerance, 255)
+                self.current_color_lower[i] = max(int(self.current_color[i]) - self.sat_val_tolerance, 0)
+                self.current_color_upper[i] = min(int(self.current_color[i]) + self.sat_val_tolerance, 255)
 
     
     def update_colors(self):
@@ -143,10 +158,18 @@ class ColorPicker():
             self.hue = hue
             self.update_mask()
     
-    def tolerance_change(self, tolerance):
+    def sat_val_tolerance_change(self, sat_val_tolerance):
         if not self.selected:
 
-            self.tolerance = tolerance
+            self.sat_val_tolerance = sat_val_tolerance
+            self.update_mask()
+            if self.screenshot is not None:
+                self.preview_mask()
+
+    def hue_tolerance_change(self, hue_tolerance):
+        if not self.selected:
+
+            self.hue_tolerance = hue_tolerance
             self.update_mask()
             if self.screenshot is not None:
                 self.preview_mask()
@@ -154,7 +177,7 @@ class ColorPicker():
     def preview_mask(self):
         
         x, y = int(self.x), int(self.y)
-        half = int(self.tolerance) // 2
+        half = int(self.sat_val_tolerance) // 2
 
         cv2.rectangle(
             self.bgr,
@@ -177,39 +200,72 @@ class ColorPicker():
     def process_key(self, key):
         if key == ord("l") or key == ord("L") and not self.selected:
             self.locked = not self.locked
+        
             
         if key == "enter":
             self.selected = True
             self.locked = True
             frame = self.bgr.copy()
-            cv2.rectangle(frame, (10, 10), (245, 245), (240, 240, 240), cv2.FILLED)
+            cv2.rectangle(frame, (0, 0), (255, 255), (240, 240, 240), cv2.FILLED)
             cv2.putText(frame, self.default_text, (138 - self.default_text_width, 128 - self.default_text_height), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 1)
             cv2.imshow("SummitCV: Color Picker", frame)
             while True:
                 cv2.setTrackbarPos("Hue", "SummitCV: Color Picker", self.hue) 
-                cv2.setTrackbarPos("Tolerance", "SummitCV: Color Picker", self.tolerance) 
-   
+                cv2.setTrackbarPos("S/V Range", "SummitCV: Color Picker", self.sat_val_tolerance) 
+                cv2.setTrackbarPos("Hue Range", "SummitCV: Color Picker", self.hue_tolerance) 
+
                 key = cv2.waitKey(1) & 0xFF
                 
                 if key == ord("n") or key == ord("N"):
                     self.selected = False
                     self.locked = False
+                    self.confirmed = False
                     break
                             
                 elif key == ord('y') or key == ord('Y'):
                     self.confirmed = True
-                    self.lower.append(self.current_color_lower)
-                    self.upper.append(self.current_color_upper)
+                    self.picked_colors = True
+                    self.colors += 1
+                    lower = self.current_color_lower.copy()
+                    upper = self.current_color_upper.copy()
+                    self.lower.append(lower)
+                    self.upper.append(upper)
                     break
             
             if self.confirmed:
                 frame = self.bgr.copy()
-                cv2.rectangle(frame, (10, 10), (245, 245), (240, 240, 240), cv2.FILLED)
+                cv2.rectangle(frame, (0, 0), (255, 255), (240, 240, 240), cv2.FILLED)
                 cv2.putText(frame, "Pick more? (Y/N)", (138 - self.default_text_width, 128 - self.default_text_height), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 1)
                 cv2.imshow("SummitCV: Color Picker", frame)
                 while True:
                     cv2.setTrackbarPos("Hue", "SummitCV: Color Picker", self.hue) 
-                    cv2.setTrackbarPos("Tolerance", "SummitCV: Color Picker", self.tolerance) 
+                    cv2.setTrackbarPos("S/V Range", "SummitCV: Color Picker", self.sat_val_tolerance) 
+                    cv2.setTrackbarPos("Hue Range", "SummitCV: Color Picker", self.hue_tolerance) 
+
+                    key = cv2.waitKey(1) & 0xFF
+                    
+                    if key == ord("n") or key == ord("N"):
+                        self.selected = False
+                        self.locked = False
+                        self.done = True
+                        cv2.destroyWindow("SummitCV: Color Picker")
+                        
+                        break
+                                
+                    elif key == ord('y') or key == ord('Y'):
+                        self.confirmed = False
+                        self.selected = False
+                        self.locked = False
+                        break
+            else:
+                frame = self.bgr.copy()
+                cv2.rectangle(frame, (0, 0), (255, 255), (240, 240, 240), cv2.FILLED)
+                cv2.putText(frame, "Pick again? (Y/N)", (138 - self.default_text_width, 128 - self.default_text_height), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 1)
+                cv2.imshow("SummitCV: Color Picker", frame)
+                while True:
+                    cv2.setTrackbarPos("Hue", "SummitCV: Color Picker", self.hue) 
+                    cv2.setTrackbarPos("S/V Range", "SummitCV: Color Picker", self.sat_val_tolerance) 
+                    cv2.setTrackbarPos("Hue Range", "SummitCV: Color Picker", self.hue_tolerance) 
     
                     key = cv2.waitKey(1) & 0xFF
                     
@@ -218,11 +274,14 @@ class ColorPicker():
                         self.selected = False
                         self.locked = False
                         cv2.destroyWindow("SummitCV: Color Picker")
+                        self.quit = True
                         break
                                 
                     elif key == ord('y') or key == ord('Y'):
-                        self.confirmed = False
+                        self.selected = False
+                        self.locked = False
                         break
+
             
 
 if __name__ == "__main__":

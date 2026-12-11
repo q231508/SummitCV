@@ -62,7 +62,7 @@ class SourceBox():
         windows.sort()
         longest_title = max(windows, key=len)
         (text_width, text_height), baseline = cv2.getTextSize(
-            longest_title,
+            longest_title[:100],
             cv2.FONT_HERSHEY_SIMPLEX,
             0.5,
             2
@@ -132,7 +132,7 @@ class SourceWindow():
         self.config_file = file
         self.source_title = title
         self.monitor = Monitor()
-        self.width = self.monitor.width // 2 
+        self.width = self.monitor.width // 2  -10
         self.height = self.monitor.height // 2
         self.sources = {}
         self.default_text = "Select Source Window"
@@ -327,8 +327,10 @@ class SourceWindow():
                         break  # return to the source selection
                     
                     elif key == ord('q') or key == ord('Q') or key == 27:  # 'q', 'Q', or ESC key
-                        cv2.destroyAllWindows()
-                        sys.exit()
+                        self.window = None
+                        
+                        cv2.destroyWindow("SummitCV: Select Source Window")
+                        raise Exception
                         
             elif keyboard.is_pressed('down'):
                 if self.current_source_id < len(self.source_box.sources) - 1:
@@ -342,8 +344,9 @@ class SourceWindow():
                     time.sleep(0.1)  # delay to prevent rapid changes
             
             elif key == ord('q') or key == ord('Q') or key == 27:  # 'q', 'Q', or ESC key
-                cv2.destroyAllWindows()
-                sys.exit()
+                self.window = None
+                cv2.destroyWindow("SummitCV: Select Source Window")
+                raise Exception
 
     def on_mouse(self, event, x, y, flags, param):
         if event == cv2.EVENT_MOUSEWHEEL:
