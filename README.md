@@ -1,19 +1,20 @@
 # SummitCV v0.0.2
-The biggest issue with v0.0.1 is that the controls are clunky and not intuitive. To use all features of the system, we require 3 windows open (source, terminal, opencv) which is honestly just poor design. 
+The biggest issue with v0.0.1 was that controls were clunky, and it wasn't clear how each feature worked without context. 
 
-So v0.0.2 will see a few big changes:
+So v0.0.2 had a few big changes:
 
-    Turning the system into a GUI
+    1. Turning the system into a GUI
 
-    Breaking main (summitcv) into multiple files for better testing
+    2. Breaking main (summitcv) into multiple class files for better testing
 
-    Decoupling "mega" functions into smaller, single issue functions
+    3. New functions and classes to clearly define the different pieces of the system
 
-Decoupling may get pushed to v0.0.3.
+    4. More mouse callbacks :/
 
+v0.0.2 is a big step up from v0.0.1. Having a GUI should make navigating the system feel infinitely better. However, there's always room for improvement. So it'll be something I watch out for during testing.
 
-# Setup
-If you want to try out the tool:
+## Setup
+If you just want to try out the tool yourself, the steps are below. I've streamlined it a bit, so getting vision setup should be a bit faster. 
 
     1. Clone the repository
         git clone https://github.com/q231508/SummitCV.git
@@ -31,13 +32,30 @@ If you want to try out the tool:
     5. Install requirements
         pip install -r requirements.txt
     
-    6. Run summitcv.py
-        python summit_cv.py [name of source window] [# tracking windows] [# colors in each mask] [optional dimensions '.txt' file]
+    6. Run demo.py
+        python demo.py 
     
-    7. Calbirate tracking window size
+## Programmatic Setup
+This is the loop I'll be using for testing in the coming weeks. It currently just runs the system. 
 
-    8. Pick colors to mask for
+```python
+import cv2
+from summitcv import SummitCV
 
-    9. Setup is done
+def main():
+    summitcv = SummitCV()
+    try:
+        while not summitcv.quit:
+            summitcv.run_system()
 
-### TODO: table of contents, usage guide, examples, gifs, and so on
+            key = cv2.waitKey(1) & 0xFF
+
+            if key != 255:  
+                summitcv.process_key(key)
+    finally:
+        cv2.destroyAllWindows()
+
+if __name__ == "__main__":
+    main()
+```
+
