@@ -5,7 +5,7 @@ import pygetwindow as gw
 import mss
 import keyboard
 
-from monitor import Monitor
+from .monitor import Monitor
 
 class Source():
     """

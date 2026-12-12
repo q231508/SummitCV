@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
-from source_window import *
-from computer_vision_window import *
+from .source_window import *
+from .computer_vision_window import *
 
 class TrackingWindow():
     """
