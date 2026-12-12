@@ -1,20 +1,16 @@
-import sys
-import time
- 
 import cv2
-import mss
 import numpy as np
-import pygetwindow as gw
-
-import subprocess
-import platform
-
 import keyboard
 
 from source_window import *
 from computer_vision_window import *
 
 class ColorPicker():
+    """
+    This is the color wheel's class.
+    
+    This class is used when creating a new window, and when changing masks.
+    """
     def __init__(self, screenshot=None):
         self.height = 256
         self.width = 256
@@ -55,6 +51,9 @@ class ColorPicker():
         
     
     def initialize(self):
+        """
+        Initializes the window, setting up the mouse callback and sliders
+        """
         cv2.namedWindow("SummitCV: Color Picker")
         cv2.setMouseCallback("SummitCV: Color Picker", self.on_mouse)
         cv2.createTrackbar("S/V Range", "SummitCV: Color Picker", 1, 255, self.sat_val_tolerance_change) 
@@ -66,6 +65,16 @@ class ColorPicker():
             self.screenshot_hsv = cv2.cvtColor(self.screenshot, cv2.COLOR_BGR2HSV)
             
     def mouse_callback(self, event, x, y, flags, param):
+        """
+        The color wheel's 1st callback function. This is applied to the SummitCV screenshot.
+        
+        This function allows the user to sample colors from the screenshot, which are then reflected in the color wheel.
+        
+        The user can click or click+drag across the screenshot to choose the desired color.
+        
+        After sampling, the color wheel is locked to let the user decide if they want to keep the color or not.
+        
+        """
         if not self.selected:
             if event == cv2.EVENT_LBUTTONDOWN:
                 self.dragging = True
@@ -98,10 +107,24 @@ class ColorPicker():
         
             
     def rgb_to_hsv(self, rgb):
+        """
+        Converts an rgb pixel color to hsv
+        """
         pixel = np.uint8([[rgb]])
         return cv2.cvtColor(pixel, cv2.COLOR_RGB2HSV)[0, 0]
 
     def on_mouse(self, event, x, y, flags, param):
+        """
+        The color wheel's second callback function. This is applied to the picker itself.
+        
+        This function allows the user to select the color they want from the window.
+        
+        By clicking on the colored area, the user can lock in the current color.
+        
+        While locked, moving the mouse will not change the current color.
+        
+        When unlocked, the user can move the mouse to select new colors.
+        """
         if not self.selected:
             if x < 0:
                 self.x = 0
@@ -130,6 +153,9 @@ class ColorPicker():
 
 
     def update_mask(self):
+        """
+        Updates the current color's upper/lower thresholds in accordance to the chosen tolerance values.
+        """
         self.current_color = np.array(self.frame[self.y][self.x], dtype=np.uint8)
         
         for i in range(3):
@@ -144,6 +170,9 @@ class ColorPicker():
 
     
     def update_colors(self):
+        """
+        Updates the color wheel's displayed colors when changing hues.
+        """
         if self.old_hue != self.hue:
             self.old_hue = self.hue
             for saturation in range(256):
@@ -153,12 +182,18 @@ class ColorPicker():
         self.bgr = cv2.cvtColor(self.frame, cv2.COLOR_HSV2BGR)
         
     def on_change(self, hue):
+        """
+        Executes when the hue slider value is shifted.
+        """
         if not self.selected:
 
             self.hue = hue
             self.update_mask()
     
     def sat_val_tolerance_change(self, sat_val_tolerance):
+        """
+        Executes when the S/V tolerance slider value is shifted.
+        """
         if not self.selected:
 
             self.sat_val_tolerance = sat_val_tolerance
@@ -167,6 +202,9 @@ class ColorPicker():
                 self.preview_mask()
 
     def hue_tolerance_change(self, hue_tolerance):
+        """
+        Executes when the H tolerance slider value is shifted.
+        """
         if not self.selected:
 
             self.hue_tolerance = hue_tolerance
@@ -175,7 +213,13 @@ class ColorPicker():
                 self.preview_mask()
 
     def preview_mask(self):
+        """
+        Previews what the current mask would look like on the screenshot.
         
+        Colors that match the mask are whited out.
+        
+        Colors that do not match the mask are left unchanged.
+        """
         x, y = int(self.x), int(self.y)
         half = int(self.sat_val_tolerance) // 2
 
@@ -198,6 +242,9 @@ class ColorPicker():
             cv2.imshow("SummitCV", self.mask_preview)
     
     def process_key(self, key):
+        """
+        Processes keys entered to control the color picker
+        """
         if key == ord("l") or key == ord("L") and not self.selected:
             self.locked = not self.locked
         

@@ -1,14 +1,7 @@
-import sys
 import time
- 
 import cv2
-import mss
 import numpy as np
 import pygetwindow as gw
-
-import subprocess
-import platform
-
 import keyboard
 
 from color_picker import *
@@ -16,6 +9,11 @@ from source_window import *
 from tracking_window import *
 
 class ComputerVisionWindow():
+    """
+    Where all the magic happens.
+    
+    This class is the window created after choosing a source.
+    """
     def __init__(self, config=None):
         self.drawing = False
         self.display = None
@@ -56,7 +54,7 @@ class ComputerVisionWindow():
         """
         Checks all tracking windows to see if any need to be calibrated.
         
-        ONce calibrated, the tracking window is drawn onto the frame.
+        Once calibrated, the tracking window is drawn onto the frame.
         """
         for window in self.tracking_windows.values():
             if not window.calibrated:                        
@@ -78,6 +76,11 @@ class ComputerVisionWindow():
         return
     
     def display_frame(self, fps=None):
+        """
+        Displays current frame to the user.
+        
+        Swaps between a normal display and a color mapped display
+        """
         if len(self.tracking_windows.values()) > 0:
             tracking_window = self.tracking_windows[self.current_tracking_window_id]
                 
@@ -96,6 +99,13 @@ class ComputerVisionWindow():
         
         
     def build_ui(self, frame, fps=None):
+        """
+        Creates the system UI
+        
+        Informs the user on what the system controls are.
+        
+        Some controls are greyed out when not available
+        """
         if not self.hide_ui:
             text_color = (255,255,255)
             if fps is not None:
@@ -142,11 +152,14 @@ class ComputerVisionWindow():
                     cv2.putText(frame, "[S] Change Source", (0, frame.shape[0]-210), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
                 
                 elif self.page == 1:
-                    cv2.putText(frame, "[CLICK+DRAG Image] Sample Color From Source Image", (0, frame.shape[0]-130), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
-                    cv2.putText(frame, "[CLICK+DRAG Image] Sample Color From Source Image", (0, frame.shape[0]-130), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    cv2.putText(frame, "[CLICK+DRAG Image] Sample Color From Source Image", (0, frame.shape[0]-110), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[CLICK+DRAG Image] Sample Color From Source Image", (0, frame.shape[0]-110), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
 
-                    cv2.putText(frame, "[CLICK Image] Sample Color From Source Image", (0, frame.shape[0]-150), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
-                    cv2.putText(frame, "[CLICK Image] Sample Color From Source Image", (0, frame.shape[0]-150), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    cv2.putText(frame, "[CLICK Image] Sample Color From Source Image", (0, frame.shape[0]-130), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[CLICK Image] Sample Color From Source Image", (0, frame.shape[0]-130), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                   
+                    cv2.putText(frame, "[HOVER over Color Wheel] Choose Color", (0, frame.shape[0]-150), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[HOVER over Color Wheel] Choose Color", (0, frame.shape[0]-150), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
 
                     cv2.putText(frame, "[CLICK Color Wheel] Lock/Unlock Color", (0, frame.shape[0]-170), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
                     cv2.putText(frame, "[CLICK Color Wheel] Lock/Unlock Color", (0, frame.shape[0]-170), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
@@ -172,8 +185,8 @@ class ComputerVisionWindow():
             cv2.putText(frame, "[3] Hide/Show Controls", (0, frame.shape[0]-250), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)        
             cv2.putText(frame, "[2] Hide/Show UI", (0, frame.shape[0]-270), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
             cv2.putText(frame, "[2] Hide/Show UI", (0, frame.shape[0]-270), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)        
-            cv2.putText(frame, "[1] Next Page", (0, frame.shape[0]-290), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
-            cv2.putText(frame, "[1] Next Page", (0, frame.shape[0]-290), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)        
+            cv2.putText(frame, f"[1] Next Page [{self.page+1}/3]", (0, frame.shape[0]-290), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+            cv2.putText(frame, f"[1] Next Page [{self.page+1}/3]", (0, frame.shape[0]-290), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)        
             cv2.putText(frame, "[Q] Quit", (0, frame.shape[0]-310), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
             cv2.putText(frame, "[Q] Quit", (0, frame.shape[0]-310), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)        
             
@@ -190,7 +203,11 @@ class ComputerVisionWindow():
                 cv2.putText(frame, "Tracking Window Creation Instructions", (0, frame.shape[0]-330), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
 
     def calibrate_window_size(self, tracking_window, color_change=None):
-
+        """
+        This function is used when drawing the tracking window size for the first time.
+        
+        Allows the user to specify the size and location of the tracking window around the target.
+        """
         original_id = self.current_tracking_window_id
         self.current_tracking_window_id = tracking_window.id
         self.color_change = color_change
@@ -213,6 +230,15 @@ class ComputerVisionWindow():
         tracking_window.meanshift_track_window = (tracking_window.initial_x, tracking_window.initial_y, tracking_window.initial_w, tracking_window.initial_h)
 
     def mouse_callback(self, event, x, y, flags, param):
+        """
+        The associated callback used when drawing a tracking window's size.
+        
+        Ensures the window is created within the bounds of the SummitCV window.
+        
+        Additionally, this callback is used for window dragging and label changing.
+        
+        Ensures that only the currently selected window can be dragged, or have its label changed.
+        """
         tracking_window = self.tracking_windows[self.current_tracking_window_id]
         if not tracking_window.calibrated:
             if event == cv2.EVENT_LBUTTONDOWN:
@@ -314,6 +340,11 @@ class ComputerVisionWindow():
                 tracking_window.hovering = False
     
     def draw_tracking_window(self, frame, tracking_window):
+        """
+        Draws each tracking window onto the frame.
+        
+        Applies a color to the window based on if it is currently selected, being hovered over, or not selected
+        """
         if not tracking_window.selected:
             tracking_window.color = (0, 0, 255)
         else:
@@ -395,10 +426,34 @@ class ComputerVisionWindow():
                 2
             )  
 
+            cv2.putText(
+                frame,
+                f"Method: {tracking_window.tracking_method[tracking_window.current_tracking_method_id]}",
+                (tracking_window.x, tracking_window.y + tracking_window.h + 40),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,
+                tracking_window.color,
+                2
+            )  
+
     def dummy_callback(self, event, x, y, flags, param):
+        """
+        An empty callback function
+        
+        Used only when we want to stop handling clicks on a specific window
+        """
         pass
     
     def create_tracking_window(self):
+        """
+        The tracking window creation function
+        
+        Picks a color first, then clears the callback.
+        
+        If colors were picked, then asks the user to create the tracking window.
+        
+        If the window is an invalid size, the window is deleted.
+        """
         color_picker = ColorPicker(self.frame)
         self.create_mask(color_picker)
         cv2.setMouseCallback("SummitCV", self.dummy_callback)
@@ -423,6 +478,9 @@ class ComputerVisionWindow():
             pass
     
     def create_mask(self, color_picker):
+        """
+        Creates the mask that will be used by the tracking window
+        """
         color_picker.initialize()
         while True:
             color_picker.update_colors()
@@ -439,6 +497,9 @@ class ComputerVisionWindow():
                     break
     
     def change_mask(self):
+        """
+        Allows the user to change the current mask of the currently selected tracking window
+        """
         if len(self.tracking_windows) > 0:
             tracking_window = self.get_current_tracking_window()
             color_picker = ColorPicker(self.frame)
@@ -451,6 +512,9 @@ class ComputerVisionWindow():
                 tracking_window.update_roi(self.frame)
     
     def create_window(self, color_picker):
+        """
+        Creates the tracking window object, connecting the window to the doubly linked dictionary.
+        """
         previous_window = self.get_last_window()
         
         tracking_window = TrackingWindow(self.next_available_id, color_picker.lower, color_picker.upper, color_picker.colors)
@@ -478,6 +542,9 @@ class ComputerVisionWindow():
         
 
     def get_last_window(self):
+        """
+        Gets the tracking window with the highest ID
+        """
         if len(self.tracking_windows) > 0:
             last_id = next(reversed(self.tracking_windows))
             last_window = self.tracking_windows[last_id]
@@ -486,15 +553,26 @@ class ComputerVisionWindow():
             return None
     
     def get_tracking_window_by_id(self, id):
+        """
+        Gets tracking window by id
+        """
         tracking_window = self.tracking_windows[id]
         return tracking_window
 
     
     def get_current_tracking_window(self):
+        """
+        Gets the current tracking window
+        """
         tracking_window = self.tracking_windows[self.current_tracking_window_id]
         return tracking_window
         
     def select_left_tracking_window(self):
+        """
+        Allows the user to select the window to the left of the current one.
+        
+        If the current window is the leftmost, this function wraps around to the rightmost window
+        """
         if len(self.tracking_windows) > 1:
             tracking_window = self.get_current_tracking_window()
             tracking_window.selected = False
@@ -510,7 +588,12 @@ class ComputerVisionWindow():
                 
             self.current_tracking_window_id = tracking_window.id
 
-    def select_right_tracking_window(self):        
+    def select_right_tracking_window(self):  
+        """
+        Allows the user to select the window to the right of the current one.
+        
+        If the current window is the rightmost, this function wraps around to the leftmost window
+        """      
         if len(self.tracking_windows) > 1:
             tracking_window = self.get_current_tracking_window()
             tracking_window.selected = False
@@ -526,6 +609,13 @@ class ComputerVisionWindow():
             self.current_tracking_window_id = tracking_window.id
 
     def delete_tracking_window(self, id=None):
+        """
+        Deletes the current tracking window.
+        
+        Updates the doubly linked dictionary to ensure left/right navigation still works
+        
+        If an id is provided, this function will delete that specific window
+        """
         if len(self.tracking_windows) > 0:
 
             if id is None:
@@ -548,6 +638,9 @@ class ComputerVisionWindow():
             message = f"Removed tracking window: {removed_window.label}"
     
     def hide_tracking_window(self):
+        """
+        Hides the current tracking window
+        """
         tracking_window = self.get_current_tracking_window()
         tracking_window.hide = not tracking_window.hide
         if tracking_window.hide:
@@ -556,23 +649,33 @@ class ComputerVisionWindow():
             message = "Tracking window shown"
     
     def change_current_window_tracking_method(self):
+        """
+        Changes the tracking method of the current tracking window
+        """
         tracking_window = self.get_current_tracking_window()
         tracking_window.new_tracking_method = True
         tracking_window.current_tracking_method_id = (tracking_window.current_tracking_method_id + 1) % len(tracking_window.tracking_method)
 
     def change_display_mode(self):
+        """
+        Changes the display of the SummitCV window (normal vs backprojection)
+        """
         self.current_display_mode = (self.current_display_mode + 1) % len(self.display_modes)
 
     def change_colormap(self):
+        """
+        Changes the colormapping of the backprojection display
+        """
         if self.display_modes[self.current_display_mode] == "backprojection":
             self.current_color_map_id = (self.current_color_map_id + 1) % len(self.color_maps)
             self.message = f"Switched to color map: {self.color_map_names[self.color_maps[self.current_color_map_id]]}"
     
     def change_label(self, key):
+        """
+        Changes the label of the current tracking window
+        """
         tracking_window = self.get_current_tracking_window()
 
-        
-        
         if key != 255:
             if key == 8:
                 if len(tracking_window.label) > 0:

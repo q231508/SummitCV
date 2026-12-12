@@ -1,17 +1,18 @@
-import sys
 import time
- 
 import cv2
 import numpy as np
 import pygetwindow as gw
 import mss
 import keyboard
 
-from screeninfo import get_monitors
-
 from monitor import Monitor
 
 class Source():
+    """
+    Source class.
+    
+    Every source title listed in the source selector belongs to this class.
+    """
     def __init__(self, title, id, width, height, x, y, initial_source_id, max_visible_sources, copy_id):
         self.source_title = title
         self.id = id
@@ -26,6 +27,15 @@ class Source():
         self.selected = False
 
     def draw(self, frame, current_source_id, source_window_height):
+        """
+        Determines if a source will be drawn onto the source box.
+        
+        When the user scrolls past the total number of visible sources, 
+        each source moves up/down in response. Sources who land within the
+        visible range are then shown to the user.
+        
+        Applieds a blue background to the currently selected source.
+        """
         
         if current_source_id >= self.max_visible_sources:
             y = self.y - (current_source_id - self.max_visible_sources) * self.height  # Adjust the y position based on the current source ID
@@ -44,6 +54,9 @@ class Source():
 
 
 class SourceBox():
+    """
+    The visible area in which sources are listed.
+    """
     def __init__(self, width, height, current_source_id):
         self.sources = {}
         self.source_window_width = width
@@ -173,6 +186,7 @@ class SourceWindow():
         self.selected_manually = False
         self.screenshotter = mss.MSS()
         self.window = None
+        self.quit = False
         self.find_source()
         
 
@@ -357,6 +371,11 @@ class SourceWindow():
                 return
 
     def on_mouse(self, event, x, y, flags, param):
+        """
+        The source slection window's mouse callback function.
+        
+        When the user scrolls with their mouse, this function shifts the current selected source accordingly.
+        """
         if event == cv2.EVENT_MOUSEWHEEL:
             delta = (flags >> 16) & 0xFFFF
             if delta >= 0x8000:  # convert signed 16-bit value
@@ -371,6 +390,9 @@ class SourceWindow():
         return
 
     def on_change(self, value):
+        """
+        Executes when the source slider changes values.
+        """
         self.current_source_id = value
         #print(f"Trackbar value changed to: {value}")
         return

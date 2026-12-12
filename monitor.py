@@ -1,6 +1,5 @@
 from screeninfo import get_monitors
 
-
 class Monitor():
     def __init__(self):
         '''

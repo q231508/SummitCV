@@ -1,14 +1,7 @@
 import sys
 import time
- 
 import cv2
-import mss
-import numpy as np
 import pygetwindow as gw
-
-import subprocess
-import platform
-
 import keyboard
 
 from source_window import *
@@ -26,9 +19,13 @@ class SummitCV():
             
     def run_system(self):
         """
-        Runs the system.
+        The frame display loop for SummitCV.
         
         Grabs a frame from the source up to 60x per second.
+        
+        When a frame cannot be grabbed, users can choose a new source.
+        
+        If the user opts not to, then the system exists.
         """
         diff = time.time() - self.t
         if (time.time() - self.t) >= 1/60:
@@ -37,7 +34,7 @@ class SummitCV():
             try:
                 screenshot = self.source.get_source_screenshot()
             except:
-                if not source.quit:
+                if not self.source.quit:
                     try:
                         new_source = SourceWindow()
                         if new_source.window is not None:
@@ -45,6 +42,8 @@ class SummitCV():
                         screenshot = self.source.get_source_screenshot()
                     except:
                         sys.exit()
+                else:
+                    sys.exit()
 
             frame = self.computer_vision_window.screenshot_to_bgr(screenshot)
             self.computer_vision_window.check_for_calibrations(frame)

@@ -1,20 +1,14 @@
-import sys
-import time
- 
 import cv2
-import mss
 import numpy as np
-import pygetwindow as gw
-
-import subprocess
-import platform
-
-import keyboard
-
 from source_window import *
 from computer_vision_window import *
 
 class TrackingWindow():
+    """
+    The tracking window class.
+    
+    These are the colored windows used to track objects as the move in the source.
+    """
     def __init__(self, id, lower, upper, mask_size):
         self.term_crit = (
             cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT,
@@ -73,6 +67,12 @@ class TrackingWindow():
 
     
     def update_roi(self, frame):
+        """
+        Updates the tracking window's region of interest.
+        
+        When changing mask colors, this function ensures the window remains in it's current positions.
+        """
+
         if self.changing_mask:
             self.changing_mask = False
             if self.tracking_method[self.current_tracking_method_id] == "MeanShift": 
@@ -91,6 +91,10 @@ class TrackingWindow():
         cv2.normalize(self.roi_hist, self.roi_hist, 0, 255, cv2.NORM_MINMAX)
             
     def build_mask(self, hsv, lower, upper, mask_size):
+        """
+        Builds the tracking window color mask.
+        """
+        
         for i in range(mask_size):
             lower_bound = np.array(lower[i], dtype=np.uint8)
             upper_bound = np.array(upper[i], dtype=np.uint8)
@@ -102,6 +106,13 @@ class TrackingWindow():
         return combined_mask
     
     def draw_tracking_window(self):
+        """
+        Draws the actual tracking window onto it's backprojection.
+        
+        Uses meanshift as an anchor. Allowing each tracking method to start from where meanshift left off.
+        
+        Prevents the tracking method from updating window position when the window is being dragged or label being changed.
+        """
         if not self.dragging and not self.change_label:
             _, self.meanshift_track_window = cv2.meanShift(self.dest, self.meanshift_track_window, self.term_crit)
 
@@ -180,6 +191,16 @@ class TrackingWindow():
                 self.dest,
                 f"Center: {self.center_x}x, {self.center_y}y ID: {self.id}",
                 (self.x, self.y + self.h + 20),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,
+                (255, 0, 0),
+                2
+            )  
+
+            cv2.putText(
+                self.dest,
+                f"Method: {self.tracking_method[self.current_tracking_method_id]}",
+                (self.x, self.y + self.h + 40),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.6,
                 (255, 0, 0),
