@@ -15,7 +15,7 @@ So v0.0.2 had a few big changes:
 v0.0.2 is a big step up from v0.0.1. Having a GUI should make navigating the system feel infinitely better. However, there's always room for improvement. So it'll be something I watch out for during testing.
 
 ## Disclaimer
-This was developed on windows using powershell. I have yet to create a linux build.
+This was developed on windows and tested using powershell. I have yet to create a linux build.
 
 ## Setup
 
