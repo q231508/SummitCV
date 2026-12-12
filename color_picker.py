@@ -201,8 +201,14 @@ class ColorPicker():
         if key == ord("l") or key == ord("L") and not self.selected:
             self.locked = not self.locked
         
+        elif key == ord("q") or key == ord("Q"):
+            self.done = True
+            self.selected = False
+            self.locked = False
+            cv2.destroyWindow("SummitCV: Color Picker")
+            self.quit = True
             
-        if key == "enter":
+        elif key == "enter":
             self.selected = True
             self.locked = True
             frame = self.bgr.copy()

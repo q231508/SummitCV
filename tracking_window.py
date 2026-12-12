@@ -68,11 +68,19 @@ class TrackingWindow():
         
         self.color = None
         self.change_label = False
+        self.changing_mask = False
 
 
     
     def update_roi(self, frame):
-        x, y, w, h = self.track_window
+        if self.changing_mask:
+            self.changing_mask = False
+            if self.tracking_method[self.current_tracking_method_id] == "MeanShift": 
+                x, y, w, h = self.meanshift_track_window
+            elif self.tracking_method[self.current_tracking_method_id] == "CamShift":
+                x, y, w, h = self.camshift_track_window
+        else:
+            x, y, w, h = self.track_window
         self.roi = frame[y:y+h, x:x+w]
         self.roi_hsv = cv2.cvtColor(self.roi, cv2.COLOR_BGR2HSV)
         self.live_mask = self.build_mask(self.roi_hsv, self.lower, self.upper, self.mask_size)
@@ -170,7 +178,7 @@ class TrackingWindow():
 
             cv2.putText(
                 self.dest,
-                f"Center: {self.center_x}x, {self.center_y}y",
+                f"Center: {self.center_x}x, {self.center_y}y ID: {self.id}",
                 (self.x, self.y + self.h + 20),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.6,

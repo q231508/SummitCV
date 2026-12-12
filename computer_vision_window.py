@@ -37,6 +37,9 @@ class ComputerVisionWindow():
         self.old_x = None
         self.old_y = None
         self.typing = False
+        self.hide_ui = False
+        self.hide_controls = False
+        self.page = 0
     
     def screenshot_to_bgr(self, screenshot):
         """
@@ -74,7 +77,7 @@ class ComputerVisionWindow():
             self.draw_tracking_window(frame, window)
         return
     
-    def display_frame(self, fps):
+    def display_frame(self, fps=None):
         if len(self.tracking_windows.values()) > 0:
             tracking_window = self.tracking_windows[self.current_tracking_window_id]
                 
@@ -82,20 +85,110 @@ class ComputerVisionWindow():
                                     tracking_window.dest = cv2.applyColorMap(tracking_window.dest, self.color_maps[self.current_color_map_id])                                            
         
             if self.display_modes[self.current_display_mode] == "backprojection":
-                cv2.putText(tracking_window.dest, f"{fps} FPS", (0, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2)
-                cv2.putText(tracking_window.dest, f"{fps} FPS", (0, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
-
+                self.build_ui(tracking_window.dest, fps)
                 cv2.imshow("SummitCV", tracking_window.dest)
             else:
-                cv2.putText(self.frame, f"{fps} FPS", (0, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2)
-                cv2.putText(self.frame, f"{fps} FPS", (0, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
+                self.build_ui(self.frame, fps)
                 cv2.imshow("SummitCV", self.frame)
         else:
-            cv2.putText(self.frame, f"{fps} FPS", (0, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 2)
-            cv2.putText(self.frame, f"{fps} FPS", (0, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
+            self.build_ui(self.frame, fps)
             cv2.imshow("SummitCV", self.frame)
         
         
+    def build_ui(self, frame, fps=None):
+        if not self.hide_ui:
+            text_color = (255,255,255)
+            if fps is not None:
+                cv2.putText(frame, f"{fps} FPS", (0, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 0), 100, cv2.LINE_AA)
+                cv2.putText(frame, f"{fps} FPS", (0, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2, cv2.LINE_AA)
+
+            if not self.hide_controls:
+                if self.page == 0:
+                    if len(self.tracking_windows) > 0:
+                        text_color = (255,255,255)
+                    else:
+                        text_color = (190, 190, 190)
+                   
+                    cv2.putText(frame, "[DOUBLE CLICK + TYPE] Change Current Tracking Window Label", (0, frame.shape[0]-10), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[DOUBLE CLICK + TYPE] Change Current Tracking Window Label", (0, frame.shape[0]-10), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    cv2.putText(frame, "[CLICK + DRAG] Reposition Current Tracking Window", (0, frame.shape[0]-30), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[CLICK + DRAG] Reposition Current Tracking Window", (0, frame.shape[0]-30), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    cv2.putText(frame, "[LEFT/RIGHT] Navigate Tracking Windows", (0, frame.shape[0]-50), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[LEFT/RIGHT] Navigate Tracking Windows", (0, frame.shape[0]-50), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)       
+                    cv2.putText(frame, "[H] Hide/Show Current Tracking Window", (0, frame.shape[0]-70), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[H] Hide/Show Current Tracking WIndow", (0, frame.shape[0]-70), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    cv2.putText(frame, "[X] Delete Current Tracking Window", (0, frame.shape[0]-90), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[X] Delete Current Tracking WIndow", (0, frame.shape[0]-90), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    cv2.putText(frame, "[T] Change Current Tracking Method", (0, frame.shape[0]-110), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[T] Change Current Tracking Method", (0, frame.shape[0]-110), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    cv2.putText(frame, "[M] Change Current Window Mask", (0, frame.shape[0]-130), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[M] Change Current Window Mask", (0, frame.shape[0]-130), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+
+                    text_color = (255,255,255)
+                    cv2.putText(frame, "[N] Create New Tracking Window", (0, frame.shape[0]-150), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[N] Create New Tracking WIndow", (0, frame.shape[0]-150), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    
+                    if len(self.tracking_windows) > 0:
+                        text_color = (255,255,255)
+                    else:
+                        text_color = (190, 190, 190)
+                    cv2.putText(frame, "[D] Change Display Mode", (0, frame.shape[0]-170), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[D] Change Display Mode", (0, frame.shape[0]-170), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    cv2.putText(frame, "[C] Change Colormap", (0, frame.shape[0]-190), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[C] Change Colormap", (0, frame.shape[0]-190), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    
+                    text_color = (255,255,255)
+                    cv2.putText(frame, "[S] Change Source", (0, frame.shape[0]-210), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[S] Change Source", (0, frame.shape[0]-210), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                
+                elif self.page == 1:
+                    cv2.putText(frame, "[CLICK+DRAG Image] Sample Color From Source Image", (0, frame.shape[0]-130), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[CLICK+DRAG Image] Sample Color From Source Image", (0, frame.shape[0]-130), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+
+                    cv2.putText(frame, "[CLICK Image] Sample Color From Source Image", (0, frame.shape[0]-150), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[CLICK Image] Sample Color From Source Image", (0, frame.shape[0]-150), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+
+                    cv2.putText(frame, "[CLICK Color Wheel] Lock/Unlock Color", (0, frame.shape[0]-170), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[CLICK Color Wheel] Lock/Unlock Color", (0, frame.shape[0]-170), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    cv2.putText(frame, "[ENTER] Select Color", (0, frame.shape[0]-190), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[ENTER] Select Color", (0, frame.shape[0]-190), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    
+                    cv2.putText(frame, "[L] Lock/Unlock Color", (0, frame.shape[0]-210), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "[L] Lock/Unlock Color", (0, frame.shape[0]-210), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+               
+                elif self.page == 2:
+                    cv2.putText(frame, "4. [CLICK+DRAG] Draw the desired tracking window around the target", (0, frame.shape[0]-150), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "4. [CLICK+DRAG] Draw the desired tracking window around the target", (0, frame.shape[0]-150), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+
+                    cv2.putText(frame, "3. Pick at least one color", (0, frame.shape[0]-170), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "3. Pick at least one color", (0, frame.shape[0]-170), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    cv2.putText(frame, "2. Choose mask colors.", (0, frame.shape[0]-190), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "2. Choose mask colors.", (0, frame.shape[0]-190), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+                    
+                    cv2.putText(frame, "1. Press [N]", (0, frame.shape[0]-210), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                    cv2.putText(frame, "1. Press [N]", (0, frame.shape[0]-210), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+         
+            cv2.putText(frame, "[3] Hide/Show Controls", (0, frame.shape[0]-250), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+            cv2.putText(frame, "[3] Hide/Show Controls", (0, frame.shape[0]-250), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)        
+            cv2.putText(frame, "[2] Hide/Show UI", (0, frame.shape[0]-270), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+            cv2.putText(frame, "[2] Hide/Show UI", (0, frame.shape[0]-270), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)        
+            cv2.putText(frame, "[1] Next Page", (0, frame.shape[0]-290), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+            cv2.putText(frame, "[1] Next Page", (0, frame.shape[0]-290), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)        
+            cv2.putText(frame, "[Q] Quit", (0, frame.shape[0]-310), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+            cv2.putText(frame, "[Q] Quit", (0, frame.shape[0]-310), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)        
+            
+            if self.page == 0:
+                cv2.putText(frame, "System Controls:", (0, frame.shape[0]-330), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                cv2.putText(frame, "System Controls:", (0, frame.shape[0]-330), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+            
+            elif self.page == 1:
+                cv2.putText(frame, "Color Picker Controls:", (0, frame.shape[0]-330), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                cv2.putText(frame, "Color Picker Controls:", (0, frame.shape[0]-330), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+            
+            elif self.page == 2:
+                cv2.putText(frame, "Tracking Window Creation Instructions:", (0, frame.shape[0]-330), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 0, 0), 100, cv2.LINE_AA)
+                cv2.putText(frame, "Tracking Window Creation Instructions", (0, frame.shape[0]-330), cv2.FONT_HERSHEY_SIMPLEX, .6, text_color, 2, cv2.LINE_AA)
+
     def calibrate_window_size(self, tracking_window, color_change=None):
 
         original_id = self.current_tracking_window_id
@@ -294,7 +387,7 @@ class ComputerVisionWindow():
             
             cv2.putText(
                 frame,
-                f"Center: {tracking_window.center_x}x, {tracking_window.center_y}y",
+                f"Center: {tracking_window.center_x}x, {tracking_window.center_y}y ID: {tracking_window.id}",
                 (tracking_window.x, tracking_window.y + tracking_window.h + 20),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.6,
@@ -302,23 +395,30 @@ class ComputerVisionWindow():
                 2
             )  
 
+    def dummy_callback(self, event, x, y, flags, param):
+        pass
     
     def create_tracking_window(self):
         color_picker = ColorPicker(self.frame)
         self.create_mask(color_picker)
+        cv2.setMouseCallback("SummitCV", self.dummy_callback)
         if color_picker.picked_colors and color_picker.done:
             
             tracking_window = self.create_window(color_picker)
             self.calibrate_window_size(tracking_window)
-            tracking_window.update_roi(self.frame)
-            tracking_window.dest = cv2.calcBackProject(
-                        [self.hsv], 
-                        [0, 1], 
-                        tracking_window.roi_hist, 
-                        [0,180, 0, 256], 
-                        1
-                    )
-            tracking_window.draw_tracking_window()
+            if tracking_window.initial_w <= 0 or tracking_window.initial_h <= 0:
+                self.delete_tracking_window(tracking_window.id)
+                self.next_available_id -= 1
+            else:
+                tracking_window.update_roi(self.frame)
+                tracking_window.dest = cv2.calcBackProject(
+                            [self.hsv], 
+                            [0, 1], 
+                            tracking_window.roi_hist, 
+                            [0,180, 0, 256], 
+                            1
+                        )
+                tracking_window.draw_tracking_window()
         else:
             pass
     
@@ -338,12 +438,23 @@ class ComputerVisionWindow():
                 if (color_picker.picked_colors and color_picker.done) or color_picker.quit:
                     break
     
+    def change_mask(self):
+        if len(self.tracking_windows) > 0:
+            tracking_window = self.get_current_tracking_window()
+            color_picker = ColorPicker(self.frame)
+            self.create_mask(color_picker)
+            if color_picker.picked_colors and color_picker.done:
+                tracking_window.changing_mask = True
+                tracking_window.lower = color_picker.lower
+                tracking_window.upper = color_picker.upper
+                tracking_window.mask_size = len(color_picker.lower)
+                tracking_window.update_roi(self.frame)
+    
     def create_window(self, color_picker):
         previous_window = self.get_last_window()
         
         tracking_window = TrackingWindow(self.next_available_id, color_picker.lower, color_picker.upper, color_picker.colors)
         tracking_window.colors_picked = True
-        self.tracking_windows[self.next_available_id] = tracking_window
         
         if previous_window is not None:
             previous_window.next = tracking_window
@@ -358,7 +469,9 @@ class ComputerVisionWindow():
         tracking_window.next = self.head
         self.head.prev = tracking_window
         self.end = tracking_window    
-           
+
+        self.tracking_windows[self.next_available_id] = tracking_window
+
         self.next_available_id+=1
 
         return tracking_window
@@ -374,7 +487,7 @@ class ComputerVisionWindow():
     
     def get_tracking_window_by_id(self, id):
         tracking_window = self.tracking_windows[id]
-        return
+        return tracking_window
 
     
     def get_current_tracking_window(self):
@@ -412,10 +525,13 @@ class ComputerVisionWindow():
                 message = f"Selected window: {tracking_window.label}"
             self.current_tracking_window_id = tracking_window.id
 
-    def delete_tracking_window(self):
+    def delete_tracking_window(self, id=None):
         if len(self.tracking_windows) > 0:
 
-            removed_window = self.get_current_tracking_window()
+            if id is None:
+                removed_window = self.get_current_tracking_window()
+            else:
+                removed_window = self.get_tracking_window_by_id(id)
             removed_window.prev.next = removed_window.next
             removed_window.next.prev = removed_window.prev
             
@@ -448,8 +564,9 @@ class ComputerVisionWindow():
         self.current_display_mode = (self.current_display_mode + 1) % len(self.display_modes)
 
     def change_colormap(self):
-        self.current_color_map_id = (self.current_color_map_id + 1) % len(self.color_maps)
-        self.message = f"Switched to color map: {self.color_map_names[self.color_maps[self.current_color_map_id]]}"
+        if self.display_modes[self.current_display_mode] == "backprojection":
+            self.current_color_map_id = (self.current_color_map_id + 1) % len(self.color_maps)
+            self.message = f"Switched to color map: {self.color_map_names[self.color_maps[self.current_color_map_id]]}"
     
     def change_label(self, key):
         tracking_window = self.get_current_tracking_window()

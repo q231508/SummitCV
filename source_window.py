@@ -282,16 +282,22 @@ class SourceWindow():
                 self.source_box.draw_sources(self.frame, self.current_source_id)
                 cv2.putText(self.frame, self.default_text, (self.default_text_x, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
                 cv2.putText(self.frame, f"Source #{self.current_source_id + 1}/{len(self.source_box.sources)}.", (10, self.height), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
-                cv2.putText(self.frame, f"Use the UP/DOWN arrow keys or scroll up/down to navigate through the sources.", (10, self.height - self.height//5 + 40), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
-                cv2.putText(self.frame, f"Press ENTER to select the source.", (10, self.height - self.height//5 + 20), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
+                cv2.putText(self.frame, f"Use the UP/DOWN arrow keys or scroll UP/DOWN to navigate through the sources.", (10, self.height - self.height//5 + 60), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
+                cv2.putText(self.frame, f"Press ENTER to select the source.", (10, self.height - self.height//5 + 40), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
+                cv2.putText(self.frame, f"Press R to refresh sources.", (10, self.height - self.height//5 + 20), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
                 cv2.putText(self.frame, f"Press Q or ESC to exit.", (10, self.height - self.height//5), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
                 
                 if self.error:
                     cv2.putText(self.frame, self.error_text, (10, self.height - 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 1)
                     
                 cv2.imshow("SummitCV: Select Source Window", self.frame)
+            
+            if key == ord("r") or key == ord("R"):
+                self.old_source_id = -1  # Reset the old source ID to force a redraw
+                self.current_source_id = 0  # Reset the current source ID to the first source
+                self.source_box.get_all_sources(self.current_source_id)  # Refresh the sources list
 
-            if keyboard.is_pressed('enter'):
+            elif keyboard.is_pressed('enter'):
                 text_width, _text_height = self.get_source_title_dimensions()
                 self.frame = np.zeros((self.height, self.width, 3), dtype=np.uint8)
                 cv2.putText(self.frame, f"Do you want to select this source? (Y/N)", (self.confirmation_text_x, self.confirmation_text_y), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
@@ -309,7 +315,7 @@ class SourceWindow():
                             self.activate_source()
                             self.old_source_id = -1  # Reset the old source ID to force a redraw
                             self.current_source_id = 0  # Reset the current source ID to the first source
-                            cv2.destroyAllWindows()
+                            cv2.destroyWindow("SummitCV: Select Source Window")
                             return
                         except:
                             self.error = True
@@ -330,6 +336,7 @@ class SourceWindow():
                         self.window = None
                         
                         cv2.destroyWindow("SummitCV: Select Source Window")
+                        self.quit = True
                         raise Exception
                         
             elif keyboard.is_pressed('down'):
@@ -346,7 +353,8 @@ class SourceWindow():
             elif key == ord('q') or key == ord('Q') or key == 27:  # 'q', 'Q', or ESC key
                 self.window = None
                 cv2.destroyWindow("SummitCV: Select Source Window")
-                raise Exception
+                self.quit = True
+                return
 
     def on_mouse(self, event, x, y, flags, param):
         if event == cv2.EVENT_MOUSEWHEEL:
