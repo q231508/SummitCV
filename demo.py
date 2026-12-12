@@ -1,6 +1,6 @@
 import cv2
 
-from summitcv import SummitCV
+from summitcv.summitcv import SummitCV
 
 def main():
     summitcv = SummitCV()
