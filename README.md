@@ -1,4 +1,5 @@
 # SummitCV v0.0.2
+
 The biggest issue with v0.0.1 was that controls were clunky, and it wasn't clear how each feature worked without context. 
 
 So v0.0.2 had a few big changes:
@@ -13,8 +14,10 @@ So v0.0.2 had a few big changes:
 
 v0.0.2 is a big step up from v0.0.1. Having a GUI should make navigating the system feel infinitely better. However, there's always room for improvement. So it'll be something I watch out for during testing.
 
+## Disclaimer
+This was developed on windows using powershell. I have yet to create a linux build.
+
 ## Setup
-If you just want to try out the tool yourself, the steps are below. I've streamlined it a bit, so getting vision setup should be a bit faster. 
 
     1. Clone the repository
         git clone https://github.com/q231508/SummitCV.git
@@ -23,11 +26,10 @@ If you just want to try out the tool yourself, the steps are below. I've streaml
         cd ~/folder1/folder2/folder3/.../folder999/SummitCV
 
     3. Create a virtual environment
-        python -m venv venv
+        python -m venv name
     
     4. Activate the virutal environment
-        Linux: ./venv/bin/activate
-        Powershell: .\venv\Scripts\Activate
+        Powershell: .\name\Scripts\Activate
     
     5. Install requirements
         pip install -r requirements.txt
@@ -36,8 +38,6 @@ If you just want to try out the tool yourself, the steps are below. I've streaml
         python demo.py 
     
 ## Programmatic Setup
-This is the loop I'll be using for testing in the coming weeks. It currently just runs the system. 
-
 ```python
 import cv2
 from summitcv import SummitCV
