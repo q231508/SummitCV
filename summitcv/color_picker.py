@@ -2,8 +2,8 @@ import cv2
 import numpy as np
 import keyboard
 
-from source_window import *
-from computer_vision_window import *
+from .source_window import *
+from .computer_vision_window import *
 
 class ColorPicker():
     """

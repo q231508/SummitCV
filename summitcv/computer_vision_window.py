@@ -4,9 +4,9 @@ import numpy as np
 import pygetwindow as gw
 import keyboard
 
-from color_picker import *
-from source_window import *
-from tracking_window import *
+from .color_picker import *
+from .source_window import *
+from .tracking_window import *
 
 class ComputerVisionWindow():
     """

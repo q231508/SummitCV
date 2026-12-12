@@ -4,8 +4,8 @@ import cv2
 import pygetwindow as gw
 import keyboard
 
-from source_window import *
-from computer_vision_window import *
+from .source_window import *
+from .computer_vision_window import *
 
 class SummitCV():
     def __init__(self, title=None, config=None):

@@ -40,7 +40,7 @@ This was developed on windows using powershell. I have yet to create a linux bui
 ## Programmatic Setup
 ```python
 import cv2
-from summitcv import SummitCV
+from summitcv.summitcv import SummitCV
 
 def main():
     summitcv = SummitCV()
