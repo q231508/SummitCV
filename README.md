@@ -1,21 +1,9 @@
-# SummitCV v0.0.2
+# SummitCV v0.0.3 
 
-The biggest issue with v0.0.1 was that controls were clunky, and it wasn't clear how each feature worked without context. 
-
-So v0.0.2 had a few big changes:
-
-    1. Turning the system into a GUI
-
-    2. Breaking main (summitcv) into multiple class files for better testing
-
-    3. New functions and classes to clearly define the different pieces of the system
-
-    4. More mouse callbacks :/
-
-v0.0.2 is a big step up from v0.0.1. Having a GUI should make navigating the system feel infinitely better. However, there's always room for improvement. So it'll be something I watch out for during testing.
+I haven't started anything on this version yet 
 
 ## Disclaimer
-This was developed on windows and tested using powershell. I have yet to create a linux build.
+This was developed on windows and tested using powershell. 
 
 ## Setup
 
