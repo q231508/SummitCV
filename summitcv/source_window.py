@@ -311,7 +311,7 @@ class SourceWindow():
                 self.current_source_id = 0  # Reset the current source ID to the first source
                 self.source_box.get_all_sources(self.current_source_id)  # Refresh the sources list
 
-            elif keyboard.is_pressed('enter'):
+            elif keyboard.is_pressed('enter') and gw.getActiveWindow().title == "SummitCV: Select Source Window":
                 text_width, _text_height = self.get_source_title_dimensions()
                 self.frame = np.zeros((self.height, self.width, 3), dtype=np.uint8)
                 cv2.putText(self.frame, f"Do you want to select this source? (Y/N)", (self.confirmation_text_x, self.confirmation_text_y), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
@@ -353,12 +353,12 @@ class SourceWindow():
                         self.quit = True
                         raise Exception
                         
-            elif keyboard.is_pressed('down'):
+            elif keyboard.is_pressed('down') and gw.getActiveWindow().title == "SummitCV: Select Source Window":
                 if self.current_source_id < len(self.source_box.sources) - 1:
                     self.current_source_id += 1
                     cv2.setTrackbarPos("Source ID", "SummitCV: Select Source Window", self.current_source_id)
                     time.sleep(0.1)  # delay to prevent rapid changes
-            elif keyboard.is_pressed('up'):
+            elif keyboard.is_pressed('up') and gw.getActiveWindow().title == "SummitCV: Select Source Window":
                 if self.current_source_id > 0:
                     self.current_source_id -= 1
                     cv2.setTrackbarPos("Source ID", "SummitCV: Select Source Window", self.current_source_id)

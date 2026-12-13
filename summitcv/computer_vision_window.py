@@ -636,6 +636,7 @@ class ComputerVisionWindow():
                                                     
             self.tracking_windows.pop(removed_window.id, None)
             message = f"Removed tracking window: {removed_window.label}"
+            cv2.setMouseCallback("SummitCV", self.dummy_callback)
     
     def hide_tracking_window(self):
         """

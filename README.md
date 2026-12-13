@@ -52,8 +52,14 @@ def main():
 
             if key != 255:  
                 summitcv.process_key(key)
+                
+    except:
+        cv2.destroyAllWindows()
+        sys.exit()
+        
     finally:
         cv2.destroyAllWindows()
+        sys.exit()
 
 if __name__ == "__main__":
     main()
