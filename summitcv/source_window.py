@@ -47,7 +47,7 @@ class Source():
         else:
             if self.id == current_source_id:
                 self.selected = True
-                cv2.rectangle(frame, (self.x - 5, y), (self.x + self.width + 5, y - self.height), (255, 0, 0), cv2.FILLED)
+                cv2.rectangle(frame, (self.x - 5, y), (frame.shape[1], y - self.height), (255, 0, 0), cv2.FILLED)
             else:
                 self.selected = False
             cv2.putText(frame, self.source_title, (self.x, y), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
