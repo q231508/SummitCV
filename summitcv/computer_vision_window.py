@@ -1,7 +1,7 @@
 import time
 import cv2
 import numpy as np
-import pygetwindow as gw
+import pywinctl as gw
 import keyboard
 
 from .color_picker import *
@@ -24,7 +24,7 @@ class ComputerVisionWindow():
         self.color_maps = [None, cv2.COLORMAP_INFERNO, cv2.COLORMAP_JET, cv2.COLORMAP_HOT, cv2.COLORMAP_COOL, cv2.COLORMAP_SPRING, cv2.COLORMAP_SUMMER, cv2.COLORMAP_AUTUMN, cv2.COLORMAP_WINTER]
         self.color_map_names = {None: "Grayscale", cv2.COLORMAP_INFERNO: "Inferno", cv2.COLORMAP_JET: "Jet", cv2.COLORMAP_HOT: "Hot", cv2.COLORMAP_COOL: "Cool", cv2.COLORMAP_SPRING: "Spring", cv2.COLORMAP_SUMMER: "Summer", cv2.COLORMAP_AUTUMN: "Autumn", cv2.COLORMAP_WINTER: "Winter"}
         self.current_color_map_id = 0
-        self.display_modes = ["normal", "backprojection"]
+        self.display_modes = ["normal", "backprojection", "segmented"]
         self.current_display_mode = 0 
         self.color_change = None
         self.config = config
@@ -90,6 +90,12 @@ class ComputerVisionWindow():
             if self.display_modes[self.current_display_mode] == "backprojection":
                 self.build_ui(tracking_window.dest, fps)
                 cv2.imshow("SummitCV", tracking_window.dest)
+            elif self.display_modes[self.current_display_mode] == "segmented":
+                mask = tracking_window.build_mask(cv2.cvtColor(self.frame, cv2.COLOR_BGR2HSV), tracking_window.lower, tracking_window.upper, tracking_window.mask_size)
+                mask_preview = np.full_like(self.frame, 200)
+                mask_preview[mask > 0] = self.frame[mask > 0]
+                self.build_ui(mask_preview, fps)
+                cv2.imshow("SummitCV", mask_preview)
             else:
                 self.build_ui(self.frame, fps)
                 cv2.imshow("SummitCV", self.frame)

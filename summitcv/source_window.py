@@ -1,7 +1,7 @@
 import time
 import cv2
 import numpy as np
-import pygetwindow as gw
+import pywinctl as gw
 import mss
 import keyboard
 

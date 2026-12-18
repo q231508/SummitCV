@@ -236,7 +236,7 @@ class ColorPicker():
         else:
         
             self.mask = cv2.inRange(self.screenshot_hsv, self.current_color_lower, self.current_color_upper)
-            self.mask_preview = (self.screenshot).copy()  # white background
+            self.mask_preview = (self.screenshot).copy() 
             self.mask_preview[self.mask > 0] = [255, 255, 255]
             cv2.imshow("SummitCV: Color Picker", self.bgr)
             cv2.imshow("SummitCV", self.mask_preview)

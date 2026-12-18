@@ -1,7 +1,8 @@
 import sys
 import time
 import cv2
-import pygetwindow as gw
+
+import pywinctl as gw
 import keyboard
 
 from .source_window import *
