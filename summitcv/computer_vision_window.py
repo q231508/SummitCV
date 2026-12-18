@@ -1,7 +1,7 @@
 import time
 import cv2
 import numpy as np
-import pywinctl as gw
+import pygetwindow as gw
 import keyboard
 
 from .color_picker import *

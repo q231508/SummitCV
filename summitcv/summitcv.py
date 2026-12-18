@@ -2,7 +2,7 @@ import sys
 import time
 import cv2
 
-import pywinctl as gw
+import pygetwindow as gw
 import keyboard
 
 from .source_window import *

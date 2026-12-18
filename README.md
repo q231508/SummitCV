@@ -1,10 +1,11 @@
-# SummitCV v0.0.3: *Linux* wow
+# SummitCV v0.0.3
 
 v0.0.2 was a big change compared to v0.0.1. The entire structue of the project was overhauled, a lot of the logic was rewritten, and I turned it into a GUI. So much fun.
 
 However, for v0.0.3, the goal is to clean up scattered pain points. Revisiting each piece of the project, determining if the current implementation makes sense, and assessing any improvements that can be made. 
 
-The "big ticket item" is getting this to work on linux.
+## Disclaimer
+This program probably only works on windows with powershell
 
 ## Setup
 
